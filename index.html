@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <title>Ask for Permission - [VCMIS] Preview</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;600;700&family=Open+Sans:wght@300;400;600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+
+  <style>
+    :root {
+      --bs-body-font-family: 'Open Sans', sans-serif;
+      --sidebar-width: 220px;
+      --topbar-height: 60px;
+      --color-primary: #4154f1;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      font-family: var(--bs-body-font-family);
+      background: #f6f9ff;
+      margin: 0;
+      font-size: .9rem;
+      color: #444;
+    }
+
+    /* ── Header ── */
+    #header {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: var(--topbar-height);
+      background: #fff;
+      box-shadow: 0 2px 20px rgba(1,41,112,.1);
+      display: flex;
+      align-items: center;
+      padding: 0 20px;
+      z-index: 9997;
+      gap: 12px;
+    }
+    #header .logo {
+      font-family: 'Nunito', sans-serif;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--color-primary);
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    #header .logo span { color: #012970; }
+    #header .search-bar {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    #header .search-bar .nav-icon { font-size: 1.1rem; color: #012970; cursor: pointer; }
+    .header-avatar {
+      width: 34px; height: 34px;
+      border-radius: 50%;
+      background: var(--color-primary);
+      color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: .85rem;
+    }
+
+    /* ── Sidebar ── */
+    #sidebar {
+      position: fixed;
+      top: var(--topbar-height);
+      left: 0;
+      width: var(--sidebar-width);
+      height: calc(100% - var(--topbar-height));
+      background: #fff;
+      box-shadow: 0 0 20px rgba(1,41,112,.1);
+      overflow-y: auto;
+      z-index: 9996;
+      padding: 10px 0;
+    }
+    #sidebar ul { list-style: none; padding: 0; margin: 0; }
+    #sidebar ul li a {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 18px;
+      color: #4154f1;
+      text-decoration: none;
+      font-size: .875rem;
+      font-weight: 600;
+      transition: background .2s;
+    }
+    #sidebar ul li a:hover,
+    #sidebar ul li a.active { background: #f6f9ff; color: var(--color-primary); }
+    #sidebar ul li a i { font-size: 1rem; color: var(--color-primary); }
+    .sidebar-nav-heading {
+      font-size: .7rem;
+      text-transform: uppercase;
+      font-weight: 700;
+      color: #899bbd;
+      padding: 14px 18px 6px;
+      letter-spacing: .05em;
+    }
+
+    /* ── Main ── */
+    #main {
+      margin-left: var(--sidebar-width);
+      margin-top: var(--topbar-height);
+      padding: 20px 26px;
+    }
+
+    /* ── Page title ── */
+    .pagetitle h1 {
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: #012970;
+      font-family: 'Nunito', sans-serif;
+      margin-bottom: 2px;
+    }
+    .pagetitle .breadcrumb { font-size: .8rem; }
+    .breadcrumb-item + .breadcrumb-item::before { color: #899bbd; }
+
+    /* ── Card ── */
+    .card {
+      border: none;
+      border-radius: 5px;
+      box-shadow: 0 0 30px rgba(1,41,112,.1);
+      margin-bottom: 24px;
+    }
+    .card-body { padding: 20px 28px; }
+    .card-title {
+      font-size: .95rem;
+      font-weight: 700;
+      color: #012970;
+      font-family: 'Nunito', sans-serif;
+      padding: 8px 0;
+      margin-bottom: 16px;
+      border-bottom: 1px solid #eee;
+    }
+
+    /* ── Form ── */
+    .col-form-label { font-weight: 600; font-size: .875rem; color: #012970; }
+    .hint-box { font-size: .8rem; color: #6c757d; }
+    .form-control, .form-select {
+      border-radius: 4px;
+      border-color: #cfd5e3;
+      font-size: .875rem;
+    }
+    .form-control:focus, .form-select:focus {
+      border-color: var(--color-primary);
+      box-shadow: 0 0 0 .2rem rgba(65,84,241,.15);
+    }
+    .form-control[readonly] { background: #f8f9fa; }
+
+    /* ── Buttons ── */
+    .btn-primary { background: var(--color-primary); border-color: var(--color-primary); }
+    .btn-primary:hover { background: #2c3fd4; border-color: #2c3fd4; }
+
+    /* ── Table ── */
+    .table th {
+      font-size: .78rem;
+      font-weight: 700;
+      color: #012970;
+      background: #f6f9ff;
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+    .table td { font-size: .8rem; vertical-align: middle; }
+    .table-hover tbody tr:hover { background: #f1f4ff; }
+    .badge { font-size: .72rem; font-weight: 600; padding: .3em .55em; }
+    .dropdown-item { font-size: .825rem; }
+    .dropdown-item i { width: 16px; }
+    hr { border-color: #eee; }
+    .table-responsive { overflow-x: auto; }
+  </style>
+</head>
+<body>
+
+<!-- ══════════════ HEADER ══════════════ -->
+<header id="header">
+  <a class="logo" href="#">
+    <i class="bi bi-person-arms-up"></i>
+    <span>VCMIS</span>
+  </a>
+  <div class="search-bar">
+    <i class="bi bi-bell nav-icon"></i>
+    <i class="bi bi-chat-left-text nav-icon"></i>
+    <div class="header-avatar">JA</div>
+  </div>
+</header>
+
+<!-- ══════════════ SIDEBAR ══════════════ -->
+<aside id="sidebar">
+  <ul>
+    <li class="sidebar-nav-heading">Main</li>
+    <li><a href="#"><i class="bi bi-grid"></i> Dashboard</a></li>
+    <li><a href="#"><i class="bi bi-people"></i> Membership</a></li>
+    <li><a href="#"><i class="bi bi-hand-index-thumb"></i> Prayer</a></li>
+    <li><a href="#"><i class="bi bi-megaphone"></i> Announcements</a></li>
+    <li><a href="#" class="active"><i class="bi bi-patch-check"></i> Permissions</a></li>
+    <li class="sidebar-nav-heading">Admin</li>
+    <li><a href="#"><i class="bi bi-gear"></i> Settings</a></li>
+    <li><a href="#"><i class="bi bi-box-arrow-right"></i> Logout</a></li>
+  </ul>
+</aside>
+
+<!-- ══════════════ MAIN ══════════════ -->
+<main id="main">
+
+  <div class="pagetitle mb-3">
+    <h1>Permissions</h1>
+    <nav>
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="#">Home</a></li>
+        <li class="breadcrumb-item active">Ask for Permission</li>
+      </ol>
+    </nav>
+  </div>
+
+  <section class="section">
+
+    <!-- ══ FORM ROW ══ -->
+    <div class="row">
+      <div class="col-xl-8">
+        <div class="card">
+          <div class="card-body">
+            <h5 class="card-title">Permission Request Form</h5>
+
+            <form id="permissionForm" class="needs-validation" novalidate>
+
+              <!-- PPCode -->
+              <div class="row mb-3">
+                <label class="col-md-4 col-lg-3 col-form-label">PPCode</label>
+                <div class="col-md-8 col-lg-9">
+                  <input class="form-control" type="text" value="PM202403060008" readonly>
+                  <div class="hint-box mt-1">Auto-generated permission request reference code.</div>
+                </div>
+              </div>
+
+              <!-- DateTime -->
+              <div class="row mb-3">
+                <label class="col-md-4 col-lg-3 col-form-label">Date &amp; Time</label>
+                <div class="col-md-8 col-lg-9">
+                  <input id="PermDateTime" name="PermDateTime" class="form-control" type="datetime-local" value="2026-03-06T09:00" required>
+                  <div class="invalid-feedback">Date and time is required.</div>
+                  <div class="hint-box mt-1">Date and time the permission request was submitted.</div>
+                </div>
+              </div>
+
+              <!-- Perm Start -->
+              <div class="row mb-3">
+                <label class="col-md-4 col-lg-3 col-form-label">Permission Start</label>
+                <div class="col-md-8 col-lg-9">
+                  <div class="input-group">
+                    <input
+                      type="text"
+                      class="form-control"
+                      id="PermStartText"
+                      placeholder="YYYY-MM-DD"
+                      inputmode="numeric"
+                      pattern="^\d{4}-\d{2}-\d{2}$"
+                      required
+                    >
+                    <button class="btn btn-outline-secondary" type="button" id="btnPermStartPicker" aria-label="Open date picker">
+                      <i class="bi bi-calendar3"></i>
+                    </button>
+                  </div>
+                  <input type="date" class="form-control d-none" id="PermStartPicker">
+                  <input type="hidden" name="PermStart" id="PermStart">
+                  <div class="invalid-feedback">Permission start date is required (YYYY-MM-DD).</div>
+                  <div class="hint-box mt-1">Type the date (YYYY-MM-DD) or use the calendar button.</div>
+                </div>
+              </div>
+
+              <!-- Perm Stop -->
+              <div class="row mb-3">
+                <label class="col-md-4 col-lg-3 col-form-label">Permission Stop</label>
+                <div class="col-md-8 col-lg-9">
+                  <div class="input-group">
+                    <input
+                      type="text"
+                      class="form-control"
+                      id="PermStopText"
+                      placeholder="YYYY-MM-DD"
+                      inputmode="numeric"
+                      pattern="^\d{4}-\d{2}-\d{2}$"
+                      required
+                    >
+                    <button class="btn btn-outline-secondary" type="button" id="btnPermStopPicker" aria-label="Open date picker">
+                      <i class="bi bi-calendar3"></i>
+                    </button>
+                  </div>
+                  <input type="date" class="form-control d-none" id="PermStopPicker">
+                  <input type="hidden" name="PermStop" id="PermStop">
+                  <div class="invalid-feedback">Permission stop date is required (YYYY-MM-DD).</div>
+                  <div class="hint-box mt-1">Type the date (YYYY-MM-DD) or use the calendar button.</div>
+                </div>
+              </div>
+
+              <hr>
+
+              <!-- Perm Headline -->
+              <div class="row mb-3">
+                <label class="col-md-4 col-lg-3 col-form-label">Permission Headline</label>
+                <div class="col-md-8 col-lg-9">
+                  <input id="PermHeadline" name="PermHeadline" class="form-control" type="text" maxlength="255" required autocomplete="off" placeholder="e.g. Leave of Absence, Travel Permission…">
+                  <div class="invalid-feedback">Permission headline is required.</div>
+                  <div class="hint-box mt-1">A brief title summarising the permission request.</div>
+                </div>
+              </div>
+
+              <!-- Perm Details -->
+              <div class="row mb-3">
+                <label class="col-md-4 col-lg-3 col-form-label">Permission Details</label>
+                <div class="col-md-8 col-lg-9">
+                  <textarea id="PermDetails" name="PermDetails" class="form-control" rows="5" required placeholder="Provide full details of the permission request…"></textarea>
+                  <div class="invalid-feedback">Permission details are required.</div>
+                  <div class="hint-box mt-1">Full description explaining the reason for the request.</div>
+                </div>
+              </div>
+
+              <!-- Remarks -->
+              <div class="row mb-4">
+                <label class="col-md-4 col-lg-3 col-form-label">Remarks</label>
+                <div class="col-md-8 col-lg-9">
+                  <textarea id="Remarks" name="Remarks" class="form-control" rows="3" placeholder="Optional additional notes…"></textarea>
+                  <div class="hint-box mt-1">Optional additional remarks or notes.</div>
+                </div>
+              </div>
+
+              <div class="text-center">
+                <button type="submit" class="btn btn-primary">Submit Permission Request</button>
+                <button type="reset" class="btn btn-secondary ms-2">Clear</button>
+              </div>
+
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- END FORM ROW -->
+
+    <!-- ══ TABLE ROW ══ -->
+    <div class="row">
+      <div class="col-12">
+        <div class="card">
+          <div class="card-body">
+            <h5 class="card-title">Permission Request Records</h5>
+
+            <div class="table-responsive">
+              <table class="table table-bordered table-hover table-sm align-middle" id="permissionTable">
+                <thead>
+                  <tr>
+                    <th>PPCode</th>
+                    <th>Date &amp; Time</th>
+                    <th>Perm Start</th>
+                    <th>Perm Stop</th>
+                    <th>Headline</th>
+                    <th>Details</th>
+                    <th>Remarks</th>
+                    <th>Reviewed<br><small class="fw-normal text-muted">(Yes/No)</small></th>
+                    <th>Reviewed By</th>
+                    <th>Reviewed Time</th>
+                    <th>Approved<br><small class="fw-normal text-muted">(Yes/No)</small></th>
+                    <th>Approved By</th>
+                    <th>Approved Time</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+
+                  <!-- Row 1 – Approved -->
+                  <tr>
+                    <td><small>PM202403010001</small></td>
+                    <td><small>2026-03-01 08:00</small></td>
+                    <td><small>2026-03-10</small></td>
+                    <td><small>2026-03-17</small></td>
+                    <td>Travel Permission</td>
+                    <td>
+                      <span title="Requesting permission to travel overseas for a family event from 10th to 17th March." style="cursor:help;border-bottom:1px dotted #aaa;">
+                        Requesting permission to travel overseas…
+                      </span>
+                    </td>
+                    <td><small>Family event</small></td>
+                    <td class="text-center"><span class="badge bg-success">Yes</span></td>
+                    <td><small>Elder Mensah</small></td>
+                    <td><small>2026-03-01 09:30</small></td>
+                    <td class="text-center"><span class="badge bg-success">Yes</span></td>
+                    <td><small>Pastor Amo</small></td>
+                    <td><small>2026-03-01 11:00</small></td>
+                    <td class="text-center"><span class="badge bg-primary">Approved</span></td>
+                    <td class="text-center">
+                      <div class="dropdown">
+                        <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown">Action</button>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                          <li><a class="dropdown-item" href="#"><i class="bi bi-eye me-2"></i>View</a></li>
+                          <li><a class="dropdown-item" href="#"><i class="bi bi-pencil me-2"></i>Edit</a></li>
+                          <li><a class="dropdown-item" href="#"><i class="bi bi-check2-circle me-2"></i>Mark Reviewed</a></li>
+                          <li><a class="dropdown-item" href="#"><i class="bi bi-shield-check me-2"></i>Approve</a></li>
+                          <li><hr class="dropdown-divider"></li>
+                          <li><a class="dropdown-item text-danger" href="#"><i class="bi bi-trash me-2"></i>Delete</a></li>
+                        </ul>
+                      </div>
+                    </td>
+                  </tr>
+
+                  <!-- Row 2 – Reviewed -->
+                  <tr>
+                    <td><small>PM202403020002</small></td>
+                    <td><small>2026-03-02 10:15</small></td>
+                    <td><small>2026-03-12</small></td>
+                    <td><small>2026-03-14</small></td>
+                    <td>Leave of Absence</td>
+                    <td>
+                      <span title="Requesting leave of absence to attend a medical procedure on 12th–14th March." style="cursor:help;border-bottom:1px dotted #aaa;">
+                        Requesting leave of absence for medical…
+                      </span>
+                    </td>
+                    <td><small>Medical</small></td>
+                    <td class="text-center"><span class="badge bg-success">Yes</span></td>
+                    <td><small>Elder Boateng</small></td>
+                    <td><small>2026-03-02 11:00</small></td>
+                    <td class="text-center"><span class="badge bg-secondary">No</span></td>
+                    <td><small>—</small></td>
+                    <td><small>—</small></td>
+                    <td class="text-center"><span class="badge bg-warning text-dark">Reviewed</span></td>
+                    <td class="text-center">
+                      <div class="dropdown">
+                        <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown">Action</button>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                          <li><a class="dropdown-item" href="#"><i class="bi bi-eye me-2"></i>View</a></li>
+                          <li><a class="dropdown-item" href="#"><i class="bi bi-pencil me-2"></i>Edit</a></li>
+                          <li><a class="dropdown-item" href="#"><i class="bi bi-check2-circle me-2"></i>Mark Reviewed</a></li>
+                          <li><a class="dropdown-item" href="#"><i class="bi bi-shield-check me-2"></i>Approve</a></li>
+                          <li><hr class="dropdown-divider"></li>
+                          <li><a class="dropdown-item text-danger" href="#"><i class="bi bi-trash me-2"></i>Delete</a></li>
+                        </ul>
+                      </div>
+                    </td>
+                  </tr>
+
+                  <!-- Row 3 – Pending -->
+                  <tr>
+                    <td><small>PM202403050003</small></td>
+                    <td><small>2026-03-05 09:00</small></td>
+                    <td><small>2026-03-20</small></td>
+                    <td><small>2026-03-27</small></td>
+                    <td>Mission Trip Permission</td>
+                    <td>
+                      <span title="Seeking permission to join the outreach mission trip to the Northern Region from 20th–27th March." style="cursor:help;border-bottom:1px dotted #aaa;">
+                        Seeking permission for outreach mission…
+                      </span>
+                    </td>
+                    <td><small>Northern Region</small></td>
+                    <td class="text-center"><span class="badge bg-secondary">No</span></td>
+                    <td><small>—</small></td>
+                    <td><small>—</small></td>
+                    <td class="text-center"><span class="badge bg-secondary">No</span></td>
+                    <td><small>—</small></td>
+                    <td><small>—</small></td>
+                    <td class="text-center"><span class="badge bg-secondary">Pending</span></td>
+                    <td class="text-center">
+                      <div class="dropdown">
+                        <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown">Action</button>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                          <li><a class="dropdown-item" href="#"><i class="bi bi-eye me-2"></i>View</a></li>
+                          <li><a class="dropdown-item" href="#"><i class="bi bi-pencil me-2"></i>Edit</a></li>
+                          <li><a class="dropdown-item" href="#"><i class="bi bi-check2-circle me-2"></i>Mark Reviewed</a></li>
+                          <li><a class="dropdown-item" href="#"><i class="bi bi-shield-check me-2"></i>Approve</a></li>
+                          <li><hr class="dropdown-divider"></li>
+                          <li><a class="dropdown-item text-danger" href="#"><i class="bi bi-trash me-2"></i>Delete</a></li>
+                        </ul>
+                      </div>
+                    </td>
+                  </tr>
+
+                  <!-- Row 4 – Pending -->
+                  <tr>
+                    <td><small>PM202403060004</small></td>
+                    <td><small>2026-03-06 08:45</small></td>
+                    <td><small>2026-03-15</small></td>
+                    <td><small>2026-03-15</small></td>
+                    <td>Single Day Excusal</td>
+                    <td>
+                      <span title="Requesting excusal from Sunday service on 15th March due to a work commitment." style="cursor:help;border-bottom:1px dotted #aaa;">
+                        Requesting excusal from Sunday service…
+                      </span>
+                    </td>
+                    <td><small>Work commitment</small></td>
+                    <td class="text-center"><span class="badge bg-secondary">No</span></td>
+                    <td><small>—</small></td>
+                    <td><small>—</small></td>
+                    <td class="text-center"><span class="badge bg-secondary">No</span></td>
+                    <td><small>—</small></td>
+                    <td><small>—</small></td>
+                    <td class="text-center"><span class="badge bg-secondary">Pending</span></td>
+                    <td class="text-center">
+                      <div class="dropdown">
+                        <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown">Action</button>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                          <li><a class="dropdown-item" href="#"><i class="bi bi-eye me-2"></i>View</a></li>
+                          <li><a class="dropdown-item" href="#"><i class="bi bi-pencil me-2"></i>Edit</a></li>
+                          <li><a class="dropdown-item" href="#"><i class="bi bi-check2-circle me-2"></i>Mark Reviewed</a></li>
+                          <li><a class="dropdown-item" href="#"><i class="bi bi-shield-check me-2"></i>Approve</a></li>
+                          <li><hr class="dropdown-divider"></li>
+                          <li><a class="dropdown-item text-danger" href="#"><i class="bi bi-trash me-2"></i>Delete</a></li>
+                        </ul>
+                      </div>
+                    </td>
+                  </tr>
+
+                </tbody>
+              </table>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- END TABLE ROW -->
+
+  </section>
+</main>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+function wireDateCombo(textId, pickerId, submitId, buttonId) {
+  var text   = document.getElementById(textId);
+  var picker = document.getElementById(pickerId);
+  var submit = document.getElementById(submitId);
+  var btn    = document.getElementById(buttonId);
+  if (!text || !picker || !submit) return;
+  var re = /^\d{4}-\d{2}-\d{2}$/;
+  text.addEventListener('input', function () {
+    var v = text.value.trim();
+    submit.value = re.test(v) ? v : '';
+    if (re.test(v)) picker.value = v;
+  });
+  picker.addEventListener('change', function () {
+    submit.value = picker.value;
+    text.value   = picker.value;
+  });
+  if (btn) {
+    btn.addEventListener('click', function () {
+      picker.classList.remove('d-none');
+      try { picker.showPicker(); } catch(e) { picker.focus(); picker.click(); }
+      setTimeout(function () { picker.classList.add('d-none'); }, 350);
+    });
+  }
+}
+
+function validateDateRange() {
+  var start   = document.getElementById('PermStart').value;
+  var stop    = document.getElementById('PermStop').value;
+  var stopTxt = document.getElementById('PermStopText');
+  if (start && stop && stop < start) {
+    stopTxt.setCustomValidity('Permission stop date must be on or after the start date.');
+  } else {
+    stopTxt.setCustomValidity('');
+  }
+}
+
+(function () {
+  'use strict';
+  var form = document.getElementById('permissionForm');
+  if (!form) return;
+  form.addEventListener('submit', function (e) {
+    var startTxt = document.getElementById('PermStartText');
+    var startSub = document.getElementById('PermStart');
+    if (startTxt && startSub) startSub.value = startTxt.value.trim();
+    var stopTxt = document.getElementById('PermStopText');
+    var stopSub = document.getElementById('PermStop');
+    if (stopTxt && stopSub) stopSub.value = stopTxt.value.trim();
+    validateDateRange();
+    if (!form.checkValidity()) { e.preventDefault(); e.stopPropagation(); }
+    form.classList.add('was-validated');
+  }, false);
+})();
+
+document.addEventListener('DOMContentLoaded', function () {
+  wireDateCombo('PermStartText', 'PermStartPicker', 'PermStart', 'btnPermStartPicker');
+  wireDateCombo('PermStopText',  'PermStopPicker',  'PermStop',  'btnPermStopPicker');
+  document.getElementById('PermStart').addEventListener('change', validateDateRange);
+  document.getElementById('PermStop').addEventListener('change', validateDateRange);
+});
+</script>
+
+</body>
+</html>
